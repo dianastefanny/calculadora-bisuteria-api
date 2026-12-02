@@ -54,6 +54,11 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // Responsable de los datos y correo al que los usuarios escriben sobre
+    // ellos; se muestran en la política de privacidad (/privacidad).
+    'privacy_owner' => env('PRIVACY_OWNER'),
+    'contact_email' => env('CONTACT_EMAIL'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone
@@ -78,7 +83,9 @@ return [
     |
     */
 
-    'locale' => env('APP_LOCALE', 'en'),
+    // Español por defecto: los mensajes de validación (lang/es) llegan
+    // directo a la app y se muestran al usuario.
+    'locale' => env('APP_LOCALE', 'es'),
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 

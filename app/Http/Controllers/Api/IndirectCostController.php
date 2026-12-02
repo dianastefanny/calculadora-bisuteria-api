@@ -75,6 +75,6 @@ class IndirectCostController extends Controller
 
         $indirectCost->update(['is_active' => false]);
 
-        return response()->json(['message' => 'Indirect cost deleted successfully.']);
+        return response()->json(['message' => 'Costo indirecto eliminado correctamente.']);
     }
 }

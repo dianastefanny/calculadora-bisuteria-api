@@ -88,7 +88,7 @@ class CalculationController extends Controller
         abort_if($design->user_id !== $user->id, 403);
 
         $configuration = $user->configuration;
-        abort_if(! $configuration, 422, 'You must set up your configuration before calculating.');
+        abort_if(! $configuration, 422, 'Debes completar tus preferencias de cálculo en Configuraciones antes de calcular.');
 
         // 1. Materiales
         $materialsCost = (float) $design->details()->sum('subtotal') * $quantity;
@@ -194,7 +194,7 @@ class CalculationController extends Controller
 
         $calculation->delete();
 
-        return response()->json(['message' => 'Calculation deleted successfully.']);
+        return response()->json(['message' => 'Cotización eliminada correctamente.']);
     }
 
     /**
@@ -209,7 +209,7 @@ class CalculationController extends Controller
     public function markSold(Request $request, Calculation $calculation)
     {
         abort_if($calculation->user_id !== $request->user()->id, 403);
-        abort_if($calculation->is_sold, 422, 'This calculation was already marked as sold.');
+        abort_if($calculation->is_sold, 422, 'Esta cotización ya fue marcada como vendida.');
 
         $calculation->load('design.details.material', 'packaging');
 

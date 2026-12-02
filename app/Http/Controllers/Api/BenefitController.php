@@ -80,6 +80,6 @@ class BenefitController extends Controller
 
         $benefit->update(['is_active' => false]);
 
-        return response()->json(['message' => 'Benefit deleted successfully.']);
+        return response()->json(['message' => 'Prestación eliminada correctamente.']);
     }
 }

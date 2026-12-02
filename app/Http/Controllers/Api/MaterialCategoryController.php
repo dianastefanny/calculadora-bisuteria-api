@@ -60,6 +60,6 @@ class MaterialCategoryController extends Controller
 
         $materialCategory->update(['is_active' => false]);
 
-        return response()->json(['message' => 'Category deleted successfully.']);
+        return response()->json(['message' => 'Categoría eliminada correctamente.']);
     }
 }

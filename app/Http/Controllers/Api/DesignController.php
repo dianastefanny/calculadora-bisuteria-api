@@ -176,6 +176,6 @@ class DesignController extends Controller
 
         $design->update(['is_active' => false]);
 
-        return response()->json(['message' => 'Design deleted successfully.']);
+        return response()->json(['message' => 'Diseño eliminado correctamente.']);
     }
 }

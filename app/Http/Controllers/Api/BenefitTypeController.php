@@ -57,6 +57,6 @@ class BenefitTypeController extends Controller
 
         $benefitType->update(['is_active' => false]);
 
-        return response()->json(['message' => 'Benefit type deleted successfully.']);
+        return response()->json(['message' => 'Tipo de prestación eliminado correctamente.']);
     }
 }

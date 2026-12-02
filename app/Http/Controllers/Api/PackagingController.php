@@ -62,6 +62,6 @@ class PackagingController extends Controller
 
         $packaging->update(['is_active' => false]);
 
-        return response()->json(['message' => 'Packaging deleted successfully.']);
+        return response()->json(['message' => 'Empaque eliminado correctamente.']);
     }
 }

@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -125,13 +127,13 @@ class AuthController extends Controller
         // para no revelar qué cuentas están registradas.
         if (! $user || ! Hash::check($validated['password'], $user->password)) {
             throw ValidationException::withMessages([
-                'email' => ['The provided credentials are incorrect.'],
+                'email' => ['El correo o la contraseña no son correctos.'],
             ]);
         }
 
         if (! $user->is_active) {
             throw ValidationException::withMessages([
-                'email' => ['This account is inactive.'],
+                'email' => ['Esta cuenta está desactivada.'],
             ]);
         }
 
@@ -151,7 +153,7 @@ class AuthController extends Controller
     {
         $request->user()->currentAccessToken()->delete();
 
-        return response()->json(['message' => 'Logged out successfully.']);
+        return response()->json(['message' => 'Sesión cerrada correctamente.']);
     }
 
     /**
@@ -201,12 +203,50 @@ class AuthController extends Controller
 
         if (! Hash::check($validated['current_password'], $user->password)) {
             throw ValidationException::withMessages([
-                'current_password' => ['The provided password does not match your current password.'],
+                'current_password' => ['La contraseña actual no es correcta.'],
             ]);
         }
 
         $user->update(['password' => Hash::make($validated['password'])]);
 
-        return response()->json(['message' => 'Password updated successfully.']);
+        return response()->json(['message' => 'Contraseña actualizada correctamente.']);
+    }
+
+    /**
+     * Elimina la cuenta y todos sus datos de forma definitiva (requisito de
+     * Google Play y derecho de supresión de la Ley 1581 de 2012).
+     *
+     * Exige la contraseña actual, igual que el cambio de contraseña, para que
+     * una sesión abierta en un dispositivo ajeno no baste para borrar la cuenta.
+     *
+     * Los datos del negocio se borran en cascada desde la tabla users (todas
+     * las llaves user_id tienen cascadeOnDelete). Los tokens de Sanctum son
+     * polimórficos y los códigos de recuperación se asocian por correo, así
+     * que no tienen llave foránea y se eliminan aparte. Las fotos se borran
+     * después de confirmar la transacción, para no perderlas si esta falla.
+     */
+    public function destroy(Request $request)
+    {
+        $validated = $request->validate([
+            'password' => 'required|string',
+        ]);
+
+        $user = $request->user();
+
+        if (! Hash::check($validated['password'], $user->password)) {
+            throw ValidationException::withMessages([
+                'password' => ['La contraseña no es correcta.'],
+            ]);
+        }
+
+        DB::transaction(function () use ($user) {
+            $user->tokens()->delete();
+            DB::table('password_reset_codes')->where('email', $user->email)->delete();
+            $user->delete();
+        });
+
+        Storage::disk('public')->deleteDirectory("designs/{$user->id}");
+
+        return response()->json(['message' => 'Cuenta eliminada correctamente.']);
     }
 }

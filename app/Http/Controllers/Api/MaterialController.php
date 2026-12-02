@@ -81,6 +81,6 @@ class MaterialController extends Controller
         // de recetas de diseños y de cotizaciones del historial.
         $material->update(['is_active' => false]);
 
-        return response()->json(['message' => 'Material deleted successfully.']);
+        return response()->json(['message' => 'Material eliminado correctamente.']);
     }
 }

@@ -58,6 +58,6 @@ class CostTypeController extends Controller
 
         $costType->update(['is_active' => false]);
 
-        return response()->json(['message' => 'Cost type deleted successfully.']);
+        return response()->json(['message' => 'Tipo de costo eliminado correctamente.']);
     }
 }

@@ -37,6 +37,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
     Route::put('/me', [AuthController::class, 'updateProfile']);
+    // Elimina la cuenta y todos sus datos; exige la contraseña actual.
+    Route::delete('/me', [AuthController::class, 'destroy'])->middleware('throttle:5,1');
     Route::put('/password', [AuthController::class, 'updatePassword']);
 
     Route::apiResource('materials', MaterialController::class);
