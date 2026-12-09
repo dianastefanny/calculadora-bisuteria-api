@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\CalculationController;
 use App\Http\Controllers\Api\HistoryController;
 use App\Http\Controllers\Api\StatisticController;
 use App\Http\Controllers\Api\PasswordResetController;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -24,6 +25,25 @@ use Illuminate\Support\Facades\Route;
 | exige un token de Sanctum, y cada controlador verifica además que el
 | registro solicitado pertenezca al usuario autenticado.
 */
+
+// Ruta temporal para comprobar la conexión con MySQL en Aiven.
+Route::get('/test-db', function () {
+    try {
+        DB::connection()->getPdo();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Conexión exitosa con MySQL Aiven',
+            'database' => DB::connection()->getDatabaseName(),
+        ]);
+    } catch (\Exception $e) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Error de conexión',
+            'error' => $e->getMessage(),
+        ], 500);
+    }
+});
 
 // Rutas públicas: registro, inicio de sesión y recuperación de contraseña.
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1');
