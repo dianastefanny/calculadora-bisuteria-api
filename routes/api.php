@@ -28,18 +28,41 @@ use Illuminate\Support\Facades\Route;
 
 // Ruta temporal para comprobar la conexión con MySQL en Aiven.
 Route::get('/test-db', function () {
+    $connection = config('database.default');
+
+    $options = config(
+        "database.connections.{$connection}.options",
+        []
+    );
+
+    $caKey = PDO::MYSQL_ATTR_SSL_CA;
+    $caPath = $options[$caKey] ?? null;
+
+    $diagnostic = [
+        'php_version' => PHP_VERSION,
+        'pdo_mysql_loaded' => extension_loaded('pdo_mysql'),
+        'database_connection' => $connection,
+        'ssl_ca_configured' => !empty($caPath),
+        'ssl_ca_path' => $caPath,
+        'ssl_ca_exists' => $caPath ? is_file($caPath) : false,
+        'ssl_ca_readable' => $caPath ? is_readable($caPath) : false,
+        'ssl_ca_size' => $caPath && is_file($caPath)
+            ? filesize($caPath)
+            : null,
+    ];
+
     try {
         DB::connection()->getPdo();
 
         return response()->json([
             'success' => true,
+            'diagnostic' => $diagnostic,
             'message' => 'Conexión exitosa con MySQL Aiven',
-            'database' => DB::connection()->getDatabaseName(),
         ]);
-    } catch (\Exception $e) {
+    } catch (\Throwable $e) {
         return response()->json([
             'success' => false,
-            'message' => 'Error de conexión',
+            'diagnostic' => $diagnostic,
             'error' => $e->getMessage(),
         ], 500);
     }
