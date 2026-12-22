@@ -13,6 +13,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # mod_rewrite para que funcionen las rutas de Laravel (/api/..., /privacidad).
 RUN a2enmod rewrite
 
+# Permite que Apache (www-data) lea los Secret Files de Render (/etc/secrets/ca.pem).
+RUN (getent group 1000 || groupadd -g 1000 rendersecrets) \
+    && usermod -aG 1000 www-data
+
 # Apache sirve la carpeta public/ de Laravel.
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
 RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf \
